@@ -114,8 +114,7 @@
 const LAT = 47.2357;
 const LON = 39.7015;
 
-// В расписании указано ТОЛЬКО ВРЕМЯ НАЧАЛА.
-// Виджет сам прибавит ровно 40 минут, чтобы узнать конец.
+// ТОЛЬКО ВРЕМЯ НАЧАЛА. Виджет сам прибавит 40 минут.
 const SCHEDULE = {
   1: [ // Понедельник
     { time: "13:00", name: "Классный час (307)" },
@@ -195,7 +194,7 @@ function updateUI() {
     const [h, m] = lesson.time.split(":").map(Number);
     const start = h * 60 + m;
     
-    // ЖЕЛЕЗНОЕ ПРАВИЛО: урок идет ровно 40 минут
+    // Ровно 40 минут
     const end = start + 40;
 
     let cls = "lesson";
@@ -226,6 +225,7 @@ function updateUI() {
 
 async function fetchWeather() {
   try {
+    // Здесь исправлен знак вопроса (?), чтобы погода работала
     const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&current_weather=true`);
     const data = await res.json();
     const temp = Math.round(data.current_weather.temperature);
