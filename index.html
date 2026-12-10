@@ -11,88 +11,73 @@
     flex-direction: column;
     justify-content: center;
     height: 100vh;
-    padding: 16px;
+    padding: 12px 16px;
     box-sizing: border-box;
     background: #111111;
     color: #ffffff;
   }
 
-  .header {
+  /* Верхняя часть: время и погода */
+  .top-row {
     display: flex;
     justify-content: space-between;
-    align-items: flex-end;
-    margin-bottom: 16px;
+    align-items: flex-start;
+    margin-bottom: 12px;
   }
 
-  .time { font-size: 46px; font-weight: 800; line-height: 1; letter-spacing: -1.5px; }
-  .date { font-size: 14px; opacity: 0.5; font-weight: 500; margin-top: 4px; text-transform: uppercase; letter-spacing: 0.5px;}
+  .time { font-size: 38px; font-weight: 800; line-height: 1; letter-spacing: -1px; }
+  .date { font-size: 12px; opacity: 0.5; font-weight: 500; margin-top: 2px; text-transform: uppercase; letter-spacing: 0.5px;}
   
-  .weather { font-size: 14px; text-align: right; font-weight: 500; }
-  .weather-temp { font-size: 24px; font-weight: 700; margin-bottom: 2px; letter-spacing: -0.5px;}
+  .weather { font-size: 12px; text-align: right; font-weight: 500; }
+  .weather-temp { font-size: 20px; font-weight: 700; margin-bottom: 1px;}
 
-  .schedule-container {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    overflow-y: auto;
-  }
-
-  .lesson {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 10px 14px;
-    border-radius: 12px;
-    font-size: 14px;
-    font-weight: 500;
+  /* Блок с уроком */
+  .lesson-box {
     background: rgba(255,255,255,0.06);
-    color: #e5e5e5;
-    transition: opacity 0.3s;
-  }
-
-  .lesson-left {
+    border-radius: 12px;
+    padding: 10px 14px;
     display: flex;
     align-items: center;
-    flex-grow: 1;
-    overflow: hidden;
+    justify-content: space-between;
+    border-left: 4px solid #e5e5e5;
   }
 
-  .lesson-name { margin-left: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;}
-  .lesson-time { font-size: 13px; opacity: 0.5; font-variant-numeric: tabular-nums; font-weight: 600;}
-
-  .lesson.past { opacity: 0.3; }
-
-  .lesson.now {
-    background: #e5e5e5;
-    color: #111111;
-    font-weight: 700;
+  .lesson-info { display: flex; flex-direction: column; overflow: hidden;}
+  
+  .lesson-title { 
+    font-size: 15px; 
+    font-weight: 700; 
+    white-space: nowrap; 
+    overflow: hidden; 
+    text-overflow: ellipsis; 
   }
-  .lesson.now .lesson-time { opacity: 0.6; }
-
-  .lesson.next {
-    border: 1px solid rgba(255,255,255,0.2);
-    background: transparent;
+  
+  .lesson-sub { 
+    font-size: 12px; 
+    opacity: 0.6; 
+    margin-top: 2px; 
   }
 
-  .badge {
-    font-size: 11px;
-    padding: 2px 8px;
+  .status-badge {
+    font-size: 10px;
+    padding: 4px 8px;
     border-radius: 6px;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.5px;
-    margin-left: 8px;
+    background: #e5e5e5;
+    color: #111;
     white-space: nowrap;
+    margin-left: 10px;
   }
-  .badge-now { background: #111; color: #fff; }
-  .badge-past { background: rgba(255,255,255,0.1); color: #aaa; }
   
-  .empty { font-size: 15px; opacity: 0.4; text-align: center; margin-top: 20px; }
+  /* Если уроков нет */
+  .empty { font-size: 14px; opacity: 0.5; text-align: center; padding: 10px; }
 </style>
 </head>
 <body>
 
-  <div class="header">
+  <div class="top-row">
     <div>
       <div class="time" id="time">--:--</div>
       <div class="date" id="date">Загрузка...</div>
@@ -103,8 +88,8 @@
     </div>
   </div>
 
-  <div class="schedule-container" id="schedule">
-    <!-- Уроки -->
+  <div id="current-lesson-box">
+    <!-- Текущий или следующий урок -->
   </div>
 
 <script>
@@ -114,7 +99,6 @@
 const LAT = 47.2357;
 const LON = 39.7015;
 
-// ТОЛЬКО ВРЕМЯ НАЧАЛА. Виджет сам прибавит 40 минут.
 const SCHEDULE = {
   1: [ // Понедельник
     { time: "13:00", name: "Классный час (307)" },
@@ -171,16 +155,17 @@ function pad(n) { return n.toString().padStart(2, "0"); }
 function updateUI() {
   const now = new Date();
   
-  document.getElementById("time").textContent = 
-    pad(now.getHours()) + ":" + pad(now.getMinutes());
+  // Время и дата
+  document.getElementById("time").textContent = pad(now.getHours()) + ":" + pad(now.getMinutes());
 
   const days = ["Воскресенье","Понедельник","Вторник","Среда","Четверг","Пятница","Суббота"];
   const months = ["янв","фев","мар","апр","мая","июн","июл","авг","сен","окт","ноя","дек"];
   document.getElementById("date").textContent = 
     days[now.getDay()] + ", " + now.getDate() + " " + months[now.getMonth()];
 
+  // Поиск урока
   const todaySchedule = SCHEDULE[now.getDay()] || [];
-  const box = document.getElementById("schedule");
+  const box = document.getElementById("current-lesson-box");
   
   if (!todaySchedule.length) {
     box.innerHTML = "<div class='empty'>Сегодня уроков нет</div>";
@@ -188,44 +173,62 @@ function updateUI() {
   }
 
   const nowMin = now.getHours() * 60 + now.getMinutes();
-  let html = "";
+  let currentLesson = null;
+  let nextLesson = null;
 
-  todaySchedule.forEach((lesson) => {
-    const [h, m] = lesson.time.split(":").map(Number);
+  for (let i = 0; i < todaySchedule.length; i++) {
+    const [h, m] = todaySchedule[i].time.split(":").map(Number);
     const start = h * 60 + m;
-    
-    // Ровно 40 минут
     const end = start + 40;
 
-    let cls = "lesson";
-    let badge = "";
-
     if (nowMin >= start && nowMin < end) {
-      cls += " now";
-      badge = "<span class='badge badge-now'>Идёт</span>";
-    } 
-    else if (nowMin >= end) {
-      cls += " past";
-      badge = "<span class='badge badge-past'>Прошёл</span>";
+      currentLesson = { ...todaySchedule[i], end: end, isNow: true };
+      break;
     }
+    
+    if (nowMin < start && !nextLesson) {
+      nextLesson = { ...todaySchedule[i], isNow: false };
+    }
+  }
 
-    html += `
-      <div class="${cls}">
-        <div class="lesson-left">
-          <span class="lesson-time">${lesson.time}</span>
-          <span class="lesson-name">${lesson.name}</span>
+  // Отображение
+  if (currentLesson) {
+    // Сейчас идет урок
+    box.innerHTML = `
+      <div class="lesson-box">
+        <div class="lesson-info">
+          <div class="lesson-title">${currentLesson.name}</div>
+          <div class="lesson-sub">${currentLesson.time} – ${pad(Math.floor(currentLesson.end / 60))}:${pad(currentLesson.end % 60)}</div>
         </div>
-        ${badge}
+        <div class="status-badge">Идёт</div>
       </div>
     `;
-  });
-
-  box.innerHTML = html;
+  } else if (nextLesson) {
+    // Следующий урок
+    box.innerHTML = `
+      <div class="lesson-box">
+        <div class="lesson-info">
+          <div class="lesson-title">${nextLesson.name}</div>
+          <div class="lesson-sub">Следующий в ${nextLesson.time}</div>
+        </div>
+        <div class="status-badge" style="background: rgba(255,255,255,0.1); color: #fff;">Далее</div>
+      </div>
+    `;
+  } else {
+    // Уроки на сегодня закончились
+    box.innerHTML = `
+      <div class="lesson-box">
+        <div class="lesson-info">
+          <div class="lesson-title">Уроки закончились</div>
+          <div class="lesson-sub">Отдыхай 🎉</div>
+        </div>
+      </div>
+    `;
+  }
 }
 
 async function fetchWeather() {
   try {
-    // Здесь исправлен знак вопроса (?), чтобы погода работала
     const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${LAT}&longitude=${LON}&current_weather=true`);
     const data = await res.json();
     const temp = Math.round(data.current_weather.temperature);
