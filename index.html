@@ -4,65 +4,99 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
+  /* Убираем все отступы по умолчанию */
+  * { box-sizing: border-box; }
+
   body {
     margin: 0;
     font-family: -apple-system, Roboto, sans-serif;
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    justify-content: space-between; /* Время наверх, урок вниз */
     height: 100vh;
-    padding: 12px 16px;
-    box-sizing: border-box;
+    padding: 14px 18px; /* Аккуратные отступы по краям */
     background: #111111;
     color: #ffffff;
+    overflow: hidden;
   }
 
-  /* Верхняя часть: время и погода */
+  /* Верхняя часть: Время и Погода */
   .top-row {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
-    margin-bottom: 12px;
   }
 
-  .time { font-size: 38px; font-weight: 800; line-height: 1; letter-spacing: -1px; }
-  .date { font-size: 12px; opacity: 0.5; font-weight: 500; margin-top: 2px; text-transform: uppercase; letter-spacing: 0.5px;}
+  .time { 
+    font-size: 46px; /* Чуть уменьшил, чтобы точно влезло в 2 ячейки */
+    font-weight: 800; 
+    line-height: 0.9; 
+    letter-spacing: -1.5px; 
+    margin-bottom: 4px;
+  }
   
-  .weather { font-size: 12px; text-align: right; font-weight: 500; }
-  .weather-temp { font-size: 20px; font-weight: 700; margin-bottom: 1px;}
+  .date { 
+    font-size: 12px; 
+    opacity: 0.6; 
+    font-weight: 600; 
+    text-transform: uppercase; 
+    letter-spacing: 0.5px;
+  }
+  
+  .weather { 
+    text-align: right; 
+    margin-top: 2px;
+  }
+  
+  .weather-temp { 
+    font-size: 24px; 
+    font-weight: 700; 
+    margin-bottom: 0px;
+  }
+  
+  .weather-desc { 
+    font-size: 12px; 
+    opacity: 0.6;
+    font-weight: 500;
+  }
 
-  /* Блок с уроком */
+  /* Нижняя часть: Плашка с уроком */
   .lesson-box {
-    background: rgba(255,255,255,0.06);
-    border-radius: 12px;
-    padding: 10px 14px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 14px;
+    padding: 12px 14px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    border-left: 4px solid #e5e5e5;
+    border-left: 5px solid #e5e5e5;
+    width: 100%;
   }
 
-  .lesson-info { display: flex; flex-direction: column; overflow: hidden;}
+  .lesson-info { 
+    display: flex; 
+    flex-direction: column; 
+    overflow: hidden;
+  }
   
   .lesson-title { 
-    font-size: 15px; 
+    font-size: 16px; 
     font-weight: 700; 
     white-space: nowrap; 
     overflow: hidden; 
     text-overflow: ellipsis; 
+    margin-bottom: 2px;
   }
   
   .lesson-sub { 
     font-size: 12px; 
     opacity: 0.6; 
-    margin-top: 2px; 
   }
 
   .status-badge {
     font-size: 10px;
-    padding: 4px 8px;
+    padding: 5px 8px;
     border-radius: 6px;
-    font-weight: 700;
+    font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 0.5px;
     background: #e5e5e5;
@@ -71,8 +105,7 @@
     margin-left: 10px;
   }
   
-  /* Если уроков нет */
-  .empty { font-size: 14px; opacity: 0.5; text-align: center; padding: 10px; }
+  .empty { font-size: 15px; opacity: 0.6; text-align: center; font-weight: 500;}
 </style>
 </head>
 <body>
@@ -93,9 +126,6 @@
   </div>
 
 <script>
-// ==========================================
-// ⚙️ НАСТРОЙКИ
-// ==========================================
 const LAT = 47.2357;
 const LON = 39.7015;
 
@@ -147,15 +177,11 @@ const SCHEDULE = {
   7: []  // Воскресенье
 };
 
-// ==========================================
-// 🛠️ ЛОГИКА
-// ==========================================
 function pad(n) { return n.toString().padStart(2, "0"); }
 
 function updateUI() {
   const now = new Date();
   
-  // Время и дата
   document.getElementById("time").textContent = pad(now.getHours()) + ":" + pad(now.getMinutes());
 
   const days = ["Воскресенье","Понедельник","Вторник","Среда","Четверг","Пятница","Суббота"];
@@ -163,7 +189,6 @@ function updateUI() {
   document.getElementById("date").textContent = 
     days[now.getDay()] + ", " + now.getDate() + " " + months[now.getMonth()];
 
-  // Поиск урока
   const todaySchedule = SCHEDULE[now.getDay()] || [];
   const box = document.getElementById("current-lesson-box");
   
@@ -191,9 +216,7 @@ function updateUI() {
     }
   }
 
-  // Отображение
   if (currentLesson) {
-    // Сейчас идет урок
     box.innerHTML = `
       <div class="lesson-box">
         <div class="lesson-info">
@@ -204,7 +227,6 @@ function updateUI() {
       </div>
     `;
   } else if (nextLesson) {
-    // Следующий урок
     box.innerHTML = `
       <div class="lesson-box">
         <div class="lesson-info">
@@ -215,7 +237,6 @@ function updateUI() {
       </div>
     `;
   } else {
-    // Уроки на сегодня закончились
     box.innerHTML = `
       <div class="lesson-box">
         <div class="lesson-info">
